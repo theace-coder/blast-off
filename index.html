@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLAST OFF!</title>
+  <title>BLAST OFF! - SITE-07</title>
   <!-- Inline Pixel-Art Favicon matching the uploaded rocket & Earth sprite -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b1c48'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23fff'/%3E%3Crect x='13' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%23fff'/%3E%3Crect x='9' y='11' width='7' height='5' fill='%231e90ff'/%3E%3Crect x='11' y='12' width='5' height='4' fill='%232ecc71'/%3E%3Crect x='10' y='2' width='3' height='3' fill='%23e03c28'/%3E%3Crect x='8' y='4' width='4' height='4' fill='%23e5e7eb'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23d1d5db'/%3E%3Crect x='8' y='5' width='2' height='2' fill='%2338bdf8'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%23e03c28'/%3E%3Crect x='8' y='10' width='2' height='2' fill='%23e03c28'/%3E%3Crect x='4' y='10' width='2' height='2' fill='%23ff9900'/%3E%3Crect x='2' y='12' width='2' height='2' fill='%23ffd700'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -42,7 +42,7 @@
 
     .font-display {
       font-family: 'Barlow Condensed', sans-serif;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     /* Full-bleed pixel-art canvas */
@@ -65,12 +65,12 @@
       background:
         repeating-linear-gradient(
           0deg,
-          rgba(0, 0, 0, 0.16) 0px,
-          rgba(0, 0, 0, 0.16) 1px,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
           transparent 1px,
           transparent 3px
         ),
-        radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+        radial-gradient(ellipse at 50% 42%, rgba(255, 176, 0, 0.04) 0%, transparent 45%, rgba(0, 0, 0, 0.78) 100%);
     }
 
     /* Optical scope bars (top & bottom cinema/bunker framing) */
@@ -100,14 +100,45 @@
       border-top: 2px solid #263829;
     }
 
+    /* Collapsible Bunker Sidebar */
+    #bunkerSidebar {
+      position: fixed;
+      top: 44px;
+      bottom: 44px;
+      left: 0;
+      width: min(320px, 88vw);
+      z-index: 35;
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(7, 11, 8, 0.96);
+      border-right: 2px solid #2d4231;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+    }
+    #bunkerSidebar.open {
+      transform: translateX(0);
+    }
+
+    /* Rarity-tinted flame vignette overlay during launch */
+    #flameVignette {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.25s ease;
+    }
+
     /* Tactile bunker chassis */
     .bunker-chassis {
-      background: rgba(9, 13, 10, 0.92);
+      background: linear-gradient(180deg, rgba(11, 16, 12, 0.94) 0%, rgba(7, 10, 8, 0.96) 100%);
       border: 2px solid #2a3c2d;
       box-shadow:
         0 0 0 2px #050706,
-        0 18px 50px rgba(0, 0, 0, 0.85),
-        inset 0 1px 0 rgba(74, 222, 128, 0.18);
+        0 20px 58px rgba(0, 0, 0, 0.88),
+        0 0 36px rgba(74, 222, 128, 0.06),
+        inset 0 1px 0 rgba(255, 176, 0, 0.16);
     }
 
     /* Tactile mechanical button animations */
@@ -268,18 +299,100 @@
   <!-- Full-Bleed Live Pixel-Art 3D Launchpad Canvas -->
   <canvas id="envCanvas"></canvas>
 
+  <!-- White flash overlay for blasts -->
+  <div id="blastFlash"></div>
+
+  <!-- Rarity-Tinted Flame Vignette -->
+  <div id="flameVignette"></div>
+
   <!-- CRT Scanlines & Vignette -->
   <div class="crt-overlay"></div>
 
-  <!-- Blast Flash Overlay -->
-  <div id="blastFlash"></div>
+  <!-- Collapsible Bunker Sidebar (How to Play, Settings, Update Log, Credits) -->
+  <aside id="bunkerSidebar" aria-label="Bunker Navigation">
+    <div class="p-3.5 border-b border-[#1f2e22] flex items-center justify-between bg-[#090e0a]">
+      <div>
+        <div class="text-[9px] text-[#4ade80] tracking-widest font-bold">SITE-07 · DECK DRAWER</div>
+        <div class="font-display font-black text-2xl text-[#ffb000] leading-none">SYSTEMS</div>
+      </div>
+      <button id="closeSidebarBtn" class="btn-bunker px-2.5 py-1 bg-[#162118] border border-[#2f4a34] text-[#e5e2d5] text-xs font-bold">✕</button>
+    </div>
+
+    <div class="grid grid-cols-4 border-b border-[#1f2e22] text-[9px] font-bold">
+      <button data-tab="guide" class="sidebar-tab py-2.5 bg-[#142016] text-[#4ade80] border-r border-[#1f2e22]">GUIDE</button>
+      <button data-tab="settings" class="sidebar-tab py-2.5 text-[#8fa392] border-r border-[#1f2e22]">CFG</button>
+      <button data-tab="log" class="sidebar-tab py-2.5 text-[#8fa392] border-r border-[#1f2e22]">LOG</button>
+      <button data-tab="credits" class="sidebar-tab py-2.5 text-[#8fa392]">CREDITS</button>
+    </div>
+
+    <div class="p-3.5 overflow-y-auto flex-1 text-xs flex flex-col gap-3">
+      <div id="tab-guide" class="sidebar-panel flex flex-col gap-2.5">
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#ffb000] font-bold tracking-widest">01 · 7 DAILY PROMPTS</div>
+          <p class="text-[11px] text-[#94a398] mt-1">You have <strong class="text-[#e5e2d5]">25.0s</strong> per stage. Obscure factual answers inject higher thrust.</p>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#38bdf8] font-bold tracking-widest">02 · AUTOCORRECT</div>
+          <p class="text-[11px] text-[#94a398] mt-1">Typos prompt a confirmation without leaking rarity tiers.</p>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#ffe066] font-bold tracking-widest">03 · ONE LAUNCH PER DAY</div>
+          <p class="text-[11px] text-[#94a398] mt-1">Daily runs lock at completion. Practice runs unlock afterward.</p>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="sidebar-panel hidden flex-col gap-2.5">
+        <label class="flex items-center justify-between p-2.5 border border-[#233526] bg-[#060906] cursor-pointer">
+          <span class="text-[11px] font-bold text-[#e5e2d5]">AUDIO &amp; THEMES</span>
+          <input id="cfgAudioToggle" type="checkbox" checked class="accent-[#4ade80]" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 border border-[#233526] bg-[#060906] cursor-pointer">
+          <span class="text-[11px] font-bold text-[#e5e2d5]">FLAME VIGNETTE</span>
+          <input id="cfgVignetteToggle" type="checkbox" checked class="accent-[#ffb000]" />
+        </label>
+        <div class="p-2.5 border border-[#233526] bg-[#060906] text-[10px] text-[#8fa392]">
+          <div class="font-bold text-[#38bdf8] mb-1">DEV NOTICE: SPRITE PACK HOOK</div>
+          Drop <code class="text-[#e5e2d5]">01.png</code>–<code class="text-[#e5e2d5]">08.jpg</code> beside this HTML file (or set <code class="text-[#e5e2d5]">SPRITE_BASE_PATH</code>) to swap in your raster sprites automatically.
+        </div>
+      </div>
+
+      <div id="tab-log" class="sidebar-panel hidden flex-col gap-2">
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[10px] font-bold text-[#4ade80]">v4.3 · AUTO-PROMPTS &amp; CLEAN DECK</div>
+          <p class="text-[10px] text-[#94a398] mt-1">Added date-seeded automated prompt rotation, richer atmospheric deck lighting, and stripped all slash clutter.</p>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[10px] font-bold text-[#ffb000]">v4.2 · DECK DRAWER &amp; MANIFEST THEME</div>
+          <p class="text-[10px] text-[#94a398] mt-1">Added collapsible sidebar, celebratory Flight Manifest synth theme, rarity flame vignettes, and 8-sprite loader.</p>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[10px] font-bold text-[#38bdf8]">v4.1 · KRILLION AUTOCORRECT</div>
+          <p class="text-[10px] text-[#94a398] mt-1">Rarity-safe confirmation prompt, tension BGM, and human knowledge baseline.</p>
+        </div>
+      </div>
+
+      <div id="tab-credits" class="sidebar-panel hidden flex-col gap-2">
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#6d8270]">DIRECTION &amp; SPRITES</div>
+          <div class="font-bold text-[#e5e2d5]">YOU (SITE-07 COMMANDER)</div>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#6d8270]">ENGINEERING &amp; AUDIO</div>
+          <div class="font-bold text-[#38bdf8]">GEMINI (GOOGLE)</div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <!-- Top Optical Scope Bar -->
   <header class="scope-bar-top">
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
+      <button id="openSidebarBtn" class="btn-bunker px-2 py-1 bg-[#142016] border border-[#2f4a34] text-[#4ade80] text-[10px] font-bold">
+        ☰ DECK
+      </button>
       <span class="inline-block w-2.5 h-2.5 bg-[#ef4444] animate-blink"></span>
       <span class="font-display font-black text-lg sm:text-xl text-[#ffb000] tracking-wider">BLAST OFF!</span>
-      <span class="hidden sm:inline text-[#5c7260]"> - SITE-07</span>
+      <span class="hidden sm:inline text-[#5c7260]">SITE-07</span>
       <span class="hidden md:inline text-[#4ade80]" id="scopeDate">--</span>
     </div>
     <div class="flex items-center gap-3 text-[10px] sm:text-[11px]">
@@ -333,11 +446,11 @@
       <section id="introPanel" class="flex flex-col gap-4">
         <div class="flex items-start justify-between gap-2 border-b border-[#1f2e22] pb-3">
           <div>
-            <div class="text-[10px] text-[#4ade80] tracking-widest font-bold">LAUNCH ; DAILY IGNITION PROTOCOL</div>
+            <div class="text-[10px] text-[#4ade80] tracking-widest font-bold">SITE-07 · DAILY IGNITION PROTOCOL</div>
             <h1 class="font-display font-black text-4xl sm:text-5xl leading-none text-[#e5e2d5] mt-1">BLAST OFF!</h1>
             <p class="text-[11px] text-[#8fa392] mt-1.5 leading-relaxed">
               Answer <strong class="text-[#ffb000]">7 vague prompts</strong> inside a strict <strong class="text-[#ef4444]">25.0s</strong> terminal window.
-              Rarer factual answers inject exponentially more thrust. Let's see how far you can go, compared to the knowledge of the average human. Unanswered leaves you with <span class="text-[#8b7355] font-bold">Launchpad</span> and common answers give you <span class="text-[#38bdf8] font-bold">Helium Balloon</span>.
+              Rarer factual answers inject exponentially more thrust. Unanswered = <span class="text-[#8b7355] font-bold">Launchpad</span>. Common = <span class="text-[#38bdf8] font-bold">Helium Balloon</span>.
             </p>
           </div>
         </div>
@@ -366,7 +479,7 @@
         <!-- Lockout Notice (shown if today's run is already complete) -->
         <div id="lockoutBanner" class="hidden border border-[#ef4444]/70 bg-[#240b0b] p-3 text-xs flex items-center justify-between gap-3">
           <div>
-            <div class="font-bold text-[#ef4444]">DAILY LAUNCH COMPLETE!</div>
+            <div class="font-bold text-[#ef4444]">DAILY LAUNCH COMPLETE · PAD LOCKED</div>
             <div class="text-[10px] text-[#e5b4b4]">You have already launched today. Next sequence unlocks at 00:00.</div>
           </div>
           <button id="viewLockedResultsBtn" class="btn-bunker shrink-0 px-3 py-1.5 bg-[#ef4444] text-white font-bold text-[10px]">
@@ -583,23 +696,27 @@
     <div class="bunker-chassis w-full max-w-md p-5 flex flex-col gap-3.5 relative">
       <div class="flex items-center justify-between border-b border-[#1f2e22] pb-2.5">
         <div>
-          <div class="text-[9px] text-[#4ade80] tracking-widest font-bold">TRANSMISSION LOG</div>
+          <div class="text-[9px] text-[#4ade80] tracking-widest font-bold">SITE-07 · TRANSMISSION LOG</div>
           <h3 class="font-display font-black text-3xl text-[#ffb000] leading-none">CREDITS</h3>
         </div>
         <button id="closeCreditsBtn" class="btn-bunker px-2.5 py-1 bg-[#162118] border border-[#2f4a34] text-[#e5e2d5] text-xs font-bold">✕</button>
       </div>
       <div class="flex flex-col gap-2.5 text-xs">
         <div class="p-2.5 border border-[#233526] bg-[#060906]">
-          <div class="text-[9px] text-[#6d8270] tracking-widest">GAME CONCEPT, DIRECTION, SPRITE ART, ENGINEERING, AUDIO SYNTH &amp; VFX</div>
-          <div class="font-bold text-[#e5e2d5] mt-0.5">THEACE_CODER [GITHUB]</div>
+          <div class="text-[9px] text-[#6d8270] tracking-widest">GAME CONCEPT, DIRECTION &amp; SPRITE ART</div>
+          <div class="font-bold text-[#e5e2d5] mt-0.5">YOU (SITE-07 FLIGHT COMMANDER)</div>
         </div>
         <div class="p-2.5 border border-[#233526] bg-[#060906]">
-          <div class="text-[9px] text-[#6d8270] tracking-widest">INSPIRATIONS</div>
+          <div class="text-[9px] text-[#6d8270] tracking-widest">ENGINEERING, AUDIO SYNTH &amp; VFX</div>
+          <div class="font-bold text-[#38bdf8] mt-0.5">GEMINI (GOOGLE)</div>
+        </div>
+        <div class="p-2.5 border border-[#233526] bg-[#060906]">
+          <div class="text-[9px] text-[#6d8270] tracking-widest">INSPIRATION</div>
           <div class="text-[#94a398] mt-0.5">Wordle, Krillion &amp; classic arcade pixel-art rocketry.</div>
         </div>
       </div>
       <div class="text-[10px] text-[#5c7260] text-center pt-1 border-t border-[#1f2e22]">
-        BUILT IN A SINGLE STANDALONE HTML FILE. THIS HAS ZERO BACKEND
+        BUILT IN A SINGLE STANDALONE HTML FILE · ZERO BACKEND
       </div>
     </div>
   </div>
@@ -609,14 +726,14 @@
        1. RARITY TIERS (NO RESPONSE = LAUNCHPAD, COMMON = HELIUM BALLOON)
        ========================================================================= */
     const RARITIES = [
-      { id: 0, name: 'LAUNCHPAD',        color: '#8b7355', km: 100,   boostSec: 1.65, emoji: '🟫', bg: '#1a1510' },
-      { id: 1, name: 'HELIUM BALLOON',   color: '#38bdf8', km: 250,   boostSec: 2.05, emoji: '🟦', bg: '#0c1f2b' },
-      { id: 2, name: 'ENGINEER',         color: '#10b981', km: 600,   boostSec: 2.35, emoji: '🟩', bg: '#0a241b' },
-      { id: 3, name: 'EXPERIENCED',      color: '#3b82f6', km: 1200,  boostSec: 2.65, emoji: '🔵', bg: '#0d1a33' },
-      { id: 4, name: 'OZONE BLAST',      color: '#8b5cf6', km: 2800,  boostSec: 2.85, emoji: '🟪', bg: '#1b1233' },
-      { id: 5, name: 'RARE FIRE',        color: '#f97316', km: 6000,  boostSec: 3.45, emoji: '🟧', bg: '#2b1407' },
-      { id: 6, name: 'EPIC LAUNCH',      color: '#ef4444', km: 14000, boostSec: 3.95, emoji: '🟥', bg: '#2b0b0b' },
-      { id: 7, name: 'BLASTphemy RANGE', color: '#ffe066', km: 50000, boostSec: 5.45, emoji: '🌟', bg: '#302604', special: true }
+      { id: 0, name: 'LAUNCHPAD',        color: '#8b7355', km: 100,   boostSec: 0.65, emoji: '🟫', bg: '#1a1510' },
+      { id: 1, name: 'HELIUM BALLOON',   color: '#38bdf8', km: 250,   boostSec: 1.05, emoji: '🟦', bg: '#0c1f2b' },
+      { id: 2, name: 'ENGINEER',         color: '#10b981', km: 600,   boostSec: 1.25, emoji: '🟩', bg: '#0a241b' },
+      { id: 3, name: 'EXPERIENCED',      color: '#3b82f6', km: 1200,  boostSec: 1.45, emoji: '🔵', bg: '#0d1a33' },
+      { id: 4, name: 'OZONE BLAST',      color: '#8b5cf6', km: 2800,  boostSec: 1.65, emoji: '🟪', bg: '#1b1233' },
+      { id: 5, name: 'RARE FIRE',        color: '#f97316', km: 6000,  boostSec: 1.85, emoji: '🟧', bg: '#2b1407' },
+      { id: 6, name: 'EPIC LAUNCH',      color: '#ef4444', km: 14000, boostSec: 2.15, emoji: '🟥', bg: '#2b0b0b' },
+      { id: 7, name: 'BLASTphemy RANGE', color: '#ffe066', km: 50000, boostSec: 2.75, emoji: '🌟', bg: '#302604', special: true }
     ];
 
     /* =========================================================================
@@ -810,11 +927,16 @@
     function pickDaily7(dateStr) {
       const rng = mulberry32(hashString(`BLASTOFF::${dateStr}`));
       const pool = [...PROMPT_BANK];
+      // Shuffle curated prompts deterministically for the day
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      return pool.slice(0, 7);
+      // Automatically rotate day-of-year offset so prompts never repeat the same sequence
+      const dayNum = Math.floor(new Date(dateStr + 'T00:00:00').getTime() / 86400000);
+      const start = dayNum % pool.length;
+      const rotated = [...pool.slice(start), ...pool.slice(0, start)];
+      return rotated.slice(0, 7);
     }
 
     function getMilestone(alt) {
@@ -997,6 +1119,23 @@
         this.tone(95, 0.35, 'sawtooth', 0.09, 42);
         this.noiseBurst(0.16, 0.07);
         setTimeout(() => this.tone(392, 0.22, 'triangle', 0.06, 523.25), 110);
+        this.playManifestTheme();
+      },
+      playManifestTheme() {
+        if (this.muted) return;
+        // Dedicated celebratory Flight Manifest theme (persists across menu/archive)
+        const chordFanfare = [
+          { f: 261.63, d: 0.45, t: 0 },
+          { f: 329.63, d: 0.45, t: 90 },
+          { f: 392.00, d: 0.55, t: 180 },
+          { f: 523.25, d: 0.70, t: 280 },
+          { f: 659.25, d: 0.50, t: 520 },
+          { f: 587.33, d: 0.40, t: 720 },
+          { f: 783.99, d: 0.95, t: 920 }
+        ];
+        chordFanfare.forEach(n => {
+          setTimeout(() => this.tone(n.f, n.d, 'triangle', 0.042, n.f * 1.004), n.t);
+        });
       },
       startBgm() {
         this.stopBgm();
@@ -1052,7 +1191,7 @@
     const dailyPrompts = pickDaily7(todayISO);
 
     const state = {
-      phase: 'INTRO', INTRO | PLAYING | LAUNCHING | DONE
+      phase: 'INTRO', // INTRO | PLAYING | LAUNCHING | DONE
       isPractice: false,
       activePrompts: dailyPrompts,
       pendingAc: null,
@@ -1065,7 +1204,7 @@
     };
 
     const cam = {
-      mode: 'IDLE', IDLE | LAUNCH
+      mode: 'IDLE', // IDLE | LAUNCH
       shake: 0,
       recoilY: 0,
       launchElapsed: 0,
@@ -1108,8 +1247,10 @@
       cam.recoilY = Math.max(cam.recoilY, recoilAmt * 18);
       if (flashAmt > 0) {
         const f = el('blastFlash');
-        f.style.opacity = String(Math.min(0.85, flashAmt));
-        setTimeout(() => { f.style.opacity = '0'; }, 90);
+        if (f) {
+          f.style.opacity = String(Math.min(0.85, flashAmt));
+          setTimeout(() => { f.style.opacity = '0'; }, 90);
+        }
       }
     }
 
@@ -1173,6 +1314,49 @@
 
     const snapPx = (n) => Math.round(n / 2) * 2;
 
+    // Optional 8-sprite pack loader (01_favicon.png .. 08_launchpad_area_background.jpg)
+    const SPRITE_BASE_PATH = './';
+    const spriteFiles = {
+      favicon: '01_favicon.png',
+      rocket: '02_rocket_idle.png',
+      flame1: '03_flame_frame_1.png',
+      flame2: '04_flame_frame_2.png',
+      flame3: '05_flame_frame_3.png',
+      flame4: '06_flame_frame_4.png',
+      pad: '07_launchpad_sprite.jpg',
+      bg: '08_launchpad_area_background.jpg'
+    };
+    const loadedSprites = {};
+    let flameVignetteEnabled = true;
+
+    (function loadSpritePack() {
+      Object.entries(spriteFiles).forEach(([key, file]) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedSprites[key] = img;
+          if (key === 'favicon') {
+            const link = document.querySelector('link[rel="icon"]');
+            if (link) {
+              link.type = 'image/png';
+              link.href = `${SPRITE_BASE_PATH}${file}`;
+            }
+          }
+        };
+        img.src = `${SPRITE_BASE_PATH}${file}`;
+      });
+    })();
+
+    function setFlameVignette(color, active) {
+      const v = el('flameVignette');
+      if (!v) return;
+      if (!active || !flameVignetteEnabled) {
+        v.style.opacity = '0';
+        return;
+      }
+      v.style.background = `radial-gradient(circle at 50% 65%, transparent 42%, ${color}44 100%)`;
+      v.style.opacity = '0.85';
+    }
+
     const stars = Array.from({ length: 120 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -1232,9 +1416,11 @@
         const st = cam.flightResults[activeStageIdx];
         if (activeStageIdx !== cam.lastStageIdx && st && !isCoasting) {
           cam.lastStageIdx = activeStageIdx;
+          setFlameVignette(st.rarity.color, true);
           sfx.stageWhoosh(st.rarity.id);
           triggerCameraRecoil(6 + st.rarity.id * 2.2, 0.08 + st.rarity.id * 0.02, 0.25);
         }
+        if (isCoasting) setFlameVignette('#38bdf8', false);
 
         // Rocket surges fast during rare stages and slows down between stages / during apogee coast
         let targetVel = 0;
@@ -1299,6 +1485,18 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(-30, -30, envW + 60, envH + 60);
 
+      // Sprite 8: Launchpad background transitioning smoothly into deep space gradient
+      if (loadedSprites.bg) {
+        const bgOffsetY = cam.mode === 'LAUNCH' ? tLaunch * envH * 2.2 : 0;
+        const bgAlpha = Math.max(0, 1 - tLaunch * 1.45);
+        if (bgAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = bgAlpha;
+          ctx.drawImage(loadedSprites.bg, 0, snapPx(bgOffsetY), envW, snapPx(envH * 0.85));
+          ctx.restore();
+        }
+      }
+
       // --- 2. PIXEL STARS ---
       const starAlpha = cam.mode === 'LAUNCH' ? Math.min(1, 0.35 + tLaunch * 0.9) : 0.6;
       stars.forEach(s => {
@@ -1340,11 +1538,11 @@
       // --- 5. EARTH ATMOSPHERIC LAYER BANDS (Visible during ascent) ---
       if (cam.mode === 'LAUNCH') {
         const layers = [
-          { name: 'TROPOSPHERE - 0-12 KM',   at: 0.08, color: '#38bdf8' },
-          { name: 'STRATOSPHERE - 12-50 KM', at: 0.24, color: '#60a5fa' },
-          { name: 'OZONE LAYER - 20-35 KM',  at: 0.36, color: '#a78bfa' },
-          { name: 'MESOSPHERE - 50-85 KM',   at: 0.54, color: '#818cf8' },
-          { name: 'EXOSPHERE - 500+ KM',     at: 0.74, color: '#fbbf24' }
+          { name: 'TROPOSPHERE 0-12 KM',   at: 0.08, color: '#38bdf8' },
+          { name: 'STRATOSPHERE 12-50 KM', at: 0.24, color: '#60a5fa' },
+          { name: 'OZONE LAYER 20-35 KM',  at: 0.36, color: '#a78bfa' },
+          { name: 'MESOSPHERE 50-85 KM',   at: 0.54, color: '#818cf8' },
+          { name: 'EXOSPHERE 500+ KM',     at: 0.74, color: '#fbbf24' }
         ];
         layers.forEach(ly => {
           const lyY = snapPx(envH * 0.5 + (tLaunch - ly.at) * envH * 2.6);
@@ -1356,7 +1554,7 @@
             ctx.fillRect(0, lyY, envW, 2);
             ctx.font = 'bold 11px "IBM Plex Mono", monospace';
             ctx.fillStyle = ly.color;
-            ctx.fillText(`--- ${ly.name} ---`, 18, lyY - 10);
+            ctx.fillText(`— ${ly.name} —`, 18, lyY - 10);
             ctx.globalAlpha = 1;
           }
         });
@@ -1434,32 +1632,32 @@
       ctx.translate(snapPx(rocketX), snapPx(rY));
 
       if (cam.mode === 'LAUNCH') {
-        const flLen = snapPx(70 + Math.random() * 48);
-        const fUnit = 6;
-        ctx.fillStyle = activeStageColor;
-        ctx.fillRect(-12, 8, 24, flLen * 0.45);
-        ctx.fillRect(-8, 8 + flLen * 0.35, 16, flLen * 0.4);
-        ctx.fillStyle = '#fff7d6';
-        ctx.fillRect(-6, 8, 12, flLen * 0.38);
-        ctx.fillStyle = '#ff9900';
-        ctx.fillRect(-fUnit / 2, 8 + flLen * 0.65, fUnit, fUnit * 2);
+        const flameFrames = [loadedSprites.flame1, loadedSprites.flame2, loadedSprites.flame3, loadedSprites.flame4].filter(Boolean);
+        if (flameFrames.length > 0) {
+          const fIdx = Math.floor(now / 75) % flameFrames.length;
+          const fImg = flameFrames[fIdx];
+          const flH = snapPx(96 + Math.sin(now * 0.04) * 18);
+          ctx.save();
+          ctx.filter = `drop-shadow(0 0 12px ${activeStageColor})`;
+          ctx.drawImage(fImg, -34, 4, 68, flH);
+          ctx.restore();
+        } else {
+          const flLen = snapPx(70 + Math.random() * 48);
+          const fUnit = 6;
+          ctx.fillStyle = activeStageColor;
+          ctx.fillRect(-12, 8, 24, flLen * 0.45);
+          ctx.fillRect(-8, 8 + flLen * 0.35, 16, flLen * 0.4);
+          ctx.fillStyle = '#fff7d6';
+          ctx.fillRect(-6, 8, 12, flLen * 0.38);
+          ctx.fillStyle = '#ff9900';
+          ctx.fillRect(-fUnit / 2, 8 + flLen * 0.65, fUnit, fUnit * 2);
+        }
       }
 
-      // Black pixel outline backing
-      ctx.fillStyle = '#090a0b';
-      ctx.fillRect(-20, -184, 40, 192);
-      ctx.fillRect(-36, -32, 72, 40);
-
-      // Red pixel booster fins (left & right)
-      ctx.fillStyle = '#e03c28';
-      ctx.fillRect(-32, -28, 16, 20);
-      ctx.fillRect(-26, -12, 10, 16);
-      ctx.fillRect(16, -28, 16, 20);
-      ctx.fillRect(16, -12, 10, 16);
-
-      // Main white/gray pixel fuselage with shading
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(-16, -176, 32, 178);
+      if (loadedSprites.rocket) {
+        ctx.drawImage(loadedSprites.rocket, -48, -210, 96, 214);
+      } else {
+        // Black pixel outline backing
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(-12, -176, 16, 178);
       ctx.fillStyle = '#64748b';
@@ -1493,6 +1691,7 @@
       // Engine nozzle bell
       ctx.fillStyle = '#334155';
       ctx.fillRect(-12, 2, 24, 8);
+      }
 
       ctx.restore();
       ctx.restore();
@@ -1542,7 +1741,7 @@
       state.pendingAc = null;
       const prompt = state.activePrompts[idx];
 
-      el('termStageCode').textContent = `STAGE 0${idx + 1} / 07${state.isPractice ? ' - PRACTICE' : ''}`;
+      el('termStageCode').textContent = `STAGE 0${idx + 1} / 07${state.isPractice ? ' · PRACTICE' : ''}`;
       el('termPrompt').textContent = prompt.q;
       el('termInput').value = '';
       el('termInput').disabled = false;
@@ -1585,7 +1784,7 @@
         }
 
         if (rem <= 0) {
-          lockStageAnswer(RARITIES[0], 'TIMEOUT - FOUND NO RESPONSE', false);
+          lockStageAnswer(RARITIES[0], 'TIMEOUT · NO RESPONSE', false);
           return;
         }
         state.timerRAF = requestAnimationFrame(tickTimer);
@@ -1715,7 +1914,7 @@
       const totalAlt = state.results.reduce((acc, r) => acc + r.rarity.km, 0);
       const best = state.results.reduce((b, r) => r.rarity.id > b.id ? r.rarity : b, RARITIES[0]);
 
-      el('manifestDate').textContent = state.isPractice ? 'PRACTICE RUN - NOT SAVED' : `MISSION DATE : ${todayISO}`;
+      el('manifestDate').textContent = state.isPractice ? 'PRACTICE RUN · NOT SAVED' : `MISSION DATE · ${todayISO}`;
       el('manifestAlt').textContent = totalAlt.toLocaleString();
       el('manifestMilestone').textContent = getMilestone(totalAlt);
       el('manifestBestTier').textContent = best.name;
@@ -1734,8 +1933,8 @@
       }, 120);
       const ratio = (totalAlt / AVG_HUMAN_KM).toFixed(1);
       el('cmpVerdict').textContent = totalAlt >= AVG_HUMAN_KM
-        ? `ABOVE BASELINE -- ${ratio}x AVERAGE HUMAN KNOWLEDGE`
-        : `BELOW BASELINE -- ${(AVG_HUMAN_KM - totalAlt).toLocaleString()} KM SHORT OF AVERAGE`;
+        ? `ABOVE BASELINE · ${ratio}x AVERAGE HUMAN KNOWLEDGE`
+        : `BELOW BASELINE · ${(AVG_HUMAN_KM - totalAlt).toLocaleString()} KM SHORT OF AVERAGE`;
       el('cmpVerdict').style.color = totalAlt >= AVG_HUMAN_KM ? '#4ade80' : '#ffb000';
 
       const grid = el('manifestStageGrid');
@@ -1830,7 +2029,7 @@
 
       if (!match.validFact) {
         sfx.err();
-        el('termFeedback').textContent = `REJECTED -- ${match.reason} — TRY ANOTHER ONE`;
+        el('termFeedback').textContent = `REJECTED · ${match.reason} — TRY ANOTHER`;
         el('termFeedback').style.color = '#ef4444';
         el('termInput').classList.remove('animate-shake');
         void el('termInput').offsetWidth;
@@ -1877,7 +2076,7 @@
 
       if (!match.validFact) {
         sfx.err();
-        el('termFeedback').textContent = `REJECTED -- ${match.reason} — TRY ANOTHER`;
+        el('termFeedback').textContent = `REJECTED // ${match.reason} — TRY ANOTHER`;
         el('termFeedback').style.color = '#ef4444';
         el('termInput').classList.remove('animate-shake');
         void el('termInput').offsetWidth;
@@ -1942,6 +2141,40 @@
       el('creditsModal').classList.remove('hidden');
     });
     el('closeCreditsBtn').addEventListener('click', () => el('creditsModal').classList.add('hidden'));
+
+    // Collapsible Bunker Sidebar controls
+    el('openSidebarBtn').addEventListener('click', () => {
+      sfx.click();
+      el('bunkerSidebar').classList.add('open');
+    });
+    el('closeSidebarBtn').addEventListener('click', () => {
+      sfx.click();
+      el('bunkerSidebar').classList.remove('open');
+    });
+    document.querySelectorAll('.sidebar-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.sidebar-tab').forEach(b => {
+          b.classList.remove('bg-[#142016]', 'text-[#4ade80]');
+          b.classList.add('text-[#8fa392]');
+        });
+        btn.classList.add('bg-[#142016]', 'text-[#4ade80]');
+        btn.classList.remove('text-[#8fa392]');
+        document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.add('hidden'));
+        el(`tab-${tab}`).classList.remove('hidden');
+      });
+    });
+    el('cfgAudioToggle').addEventListener('change', (e) => {
+      sfx.muted = !e.target.checked;
+      el('muteBtn').textContent = sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      el('muteBtn').style.color = sfx.muted ? '#ef4444' : '#4ade80';
+      if (!sfx.muted) sfx.startBgm();
+    });
+    el('cfgVignetteToggle').addEventListener('change', (e) => {
+      flameVignetteEnabled = e.target.checked;
+      if (!flameVignetteEnabled) setFlameVignette('#000', false);
+    });
 
     // Start menu music on first user gesture
     window.addEventListener('pointerdown', () => {
